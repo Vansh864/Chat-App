@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import mongoose from "mongoose";
 
-import { checkDBConnection } from "./checkDBconnection.js";
+import { checkDBconnection } from "./checkDBconnection.js";
 
 const readyState = mongoose.connection.readyState;
 

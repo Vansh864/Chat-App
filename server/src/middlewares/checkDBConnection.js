@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const checkDBConnection = (req, res, next) => {
+export const checkDBconnection = (req, res, next) => {
   const isConnected = mongoose.connection.readyState === 1;
   if (!isConnected)
     return res.status(503).json({
