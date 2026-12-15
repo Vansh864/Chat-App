@@ -18,6 +18,6 @@ try {
     console.log(`Server Started at: http://localhost:${PORT}`);
   });
 } catch (e) {
-  console.log(`Error Starting Server: ${e}`);
+  console.error(`Error Starting Server: ${e}`);
   process.exit(1);
 }
