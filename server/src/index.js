@@ -7,12 +7,16 @@ import connectDB from "./lib/db.js";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
 app.use(cookieParser());
 
 app.listen(PORT, () => {
-  console.log(`Server Started at: http://localhost:${PORT}`);
-  connectDB();
+  try {
+    connectDB();
+    console.log(`Server Started at: http://localhost:${PORT}`);
+  } catch (e) {
+    console.log(`Error Starting Server: ${e}`);
+  }
 });
