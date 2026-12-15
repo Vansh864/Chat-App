@@ -12,11 +12,12 @@ const PORT = process.env.PORT || 5000;
 app.use(express.json());
 app.use(cookieParser());
 
-app.listen(PORT, () => {
-  try {
-    connectDB();
+try {
+  await connectDB();
+  app.listen(PORT, () => {
     console.log(`Server Started at: http://localhost:${PORT}`);
-  } catch (e) {
-    console.log(`Error Starting Server: ${e}`);
-  }
-});
+  });
+} catch (e) {
+  console.log(`Error Starting Server: ${e}`);
+  process.exit(1);
+}
