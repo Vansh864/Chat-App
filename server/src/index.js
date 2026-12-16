@@ -5,7 +5,7 @@ import cookieParser from "cookie-parser";
 import connectDB from "./lib/db.js";
 import apiRouter from "./routes/api.routes.js";
 import { checkDBConnection } from "./middlewares/checkDBConnection.js";
-import errorHandler from "./middlewares/errorHandler.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
 
 dotenv.config();
 

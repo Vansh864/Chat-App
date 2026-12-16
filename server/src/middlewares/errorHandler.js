@@ -1,10 +1,15 @@
-export const errorHandler = (err, req, res, next) => {
-  const statusCode =
-    Number.isInteger(err.statusCode) &&
-    err.statusCode <= 599 &&
-    err.statusCode >= 400
-      ? err.statusCode
-      : 500;
+import { AppError } from "../utils/AppError.js";
 
-  return res.status(statusCode).json({ success: false, message: err.message });
+export const errorHandler = (err, req, res, next) => {
+  let statusCode, message;
+  if (err instanceof AppError && err.isOperational) {
+    statusCode = err.statusCode;
+    message = err.message;
+  } else {
+    statusCode = 500;
+    message = "Internal Server Error";
+    if (!(err instanceof AppError)) console.error(err);
+  }
+
+  return res.status(statusCode).json({ success: false, message });
 };
