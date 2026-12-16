@@ -8,7 +8,7 @@ const apiRouter = express.Router();
 
 apiRouter.use(checkDBConnection);
 apiRouter.use("/auth", authRouter);
-apiRouter.use("/message", messageRouter);
-apiRouter.use("/user", userRouter);
+apiRouter.use("/messages", messageRouter);
+apiRouter.use("/users", userRouter);
 
 export default apiRouter;
