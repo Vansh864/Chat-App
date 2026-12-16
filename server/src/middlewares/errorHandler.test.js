@@ -1,10 +1,13 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 
 import { errorHandler } from "./errorHandler.js";
+import { AppError } from "../utils/AppError.js";
 
 describe("errorHandler", () => {
-  const createMocks = (statusCode, message) => {
-    const err = { statusCode, message };
+  afterEach(() => vi.restoreAllMocks());
+
+  const createMocks = (message, statusCode, isOperational, publicMessage) => {
+    const err = new AppError(message, statusCode, isOperational, publicMessage);
 
     const req = {};
 
@@ -18,92 +21,79 @@ describe("errorHandler", () => {
     return { err, req, res, next };
   };
 
-  it("should return 404 when status code is 404", () => {
-    // Arrange: Set up the test conditions
+  it("should give publicMessage for operational AppError", () => {
+    const { err, req, res, next } = createMocks(
+      "message",
+      404,
+      true,
+      "public message",
+    );
 
-    const { err, req, res, next } = createMocks(404, "Test 1");
-
-    // Act: Execute the middleware
     errorHandler(err, req, res, next);
 
-    // Assert: Check the expected behaviour
     expect(res.status).toHaveBeenCalledWith(404);
     expect(res.json).toHaveBeenCalledWith({
       success: false,
-      message: "Test 1",
+      message: "public message",
     });
   });
 
-  it("should return 500 when status code is 200", () => {
-    // Arrange: Set up the test conditions
+  it("should return 500 for non operational AppError", () => {
+    const { err, req, res, next } = createMocks(
+      "message",
+      404,
+      false,
+      "public message",
+    );
 
-    const { err, req, res, next } = createMocks(200, "Test 2");
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    // Act: Execute the middleware
     errorHandler(err, req, res, next);
 
-    // Assert: Check the expected behaviour
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
       success: false,
-      message: "Test 2",
+      message: "Internal Server Error",
     });
+    expect(consoleSpy).toHaveBeenCalledWith(err);
   });
 
-  it("should return 500 when status code is 999", () => {
-    // Arrange: Set up the test conditions
+  it("should return 500 for ordinary Error", () => {
+    const err = new Error("Something failed");
 
-    const { err, req, res, next } = createMocks(999, "Test 3");
+    const req = {};
 
-    // Act: Execute the middleware
+    const res = {
+      status: vi.fn().mockReturnThis(),
+      json: vi.fn(),
+    };
+
+    const next = vi.fn();
+
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
     errorHandler(err, req, res, next);
 
-    // Assert: Check the expected behaviour
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith({
       success: false,
-      message: "Test 3",
+      message: "Internal Server Error",
     });
+    expect(consoleSpy).toHaveBeenCalledWith(err);
   });
 
-  it("should return 500 when status code is undefined", () => {
-    // Arrange: Set up the test conditions
+  it("should not log operational AppError", () => {
+    const { err, req, res, next } = createMocks(
+      "message",
+      404,
+      true,
+      "public message",
+    );
 
-    const { err, req, res, next } = createMocks(undefined, "Test 4");
-
-    // Act: Execute the middleware
-    errorHandler(err, req, res, next);
-
-    // Assert: Check the expected behaviour
-    expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({
-      success: false,
-      message: "Test 4",
-    });
-  });
-
-  it("should not modify the original error", () => {
-    const { err, req, res, next } = createMocks(200, "Test");
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     errorHandler(err, req, res, next);
 
-    expect(err.statusCode).toBe(200);
-    expect(res.status).toHaveBeenCalledWith(500);
-  });
-
-  it("should return 500 when status code is non integer", () => {
-    // Arrange: Set up the test conditions
-
-    const { err, req, res, next } = createMocks(404.5, "Test 4");
-
-    // Act: Execute the middleware
-    errorHandler(err, req, res, next);
-
-    // Assert: Check the expected behaviour
-    expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({
-      success: false,
-      message: "Test 4",
-    });
+    expect(consoleSpy).not.toHaveBeenCalled();
   });
 });
