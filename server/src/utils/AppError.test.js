@@ -13,7 +13,7 @@ describe("AppError", () => {
     expect(err instanceof AppError).toBe(true);
   });
 
-  it("should verify isOpeartional values", () => {
+  it("should verify isOperational values", () => {
     const err1 = new AppError("Error 1", 401);
     const err2 = new AppError("Error 2", 401, false);
 
