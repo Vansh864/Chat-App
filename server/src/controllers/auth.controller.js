@@ -36,10 +36,10 @@ export const registerUser = async (req, res) => {
 
     if (isUserExist)
       throw new AppError(
-        "User Already Exists",
+        "user already exists",
         409,
         true,
-        "User Already exists",
+        "user already exists",
       );
 
     const salt = await bcrypt.genSalt(12);
@@ -62,7 +62,7 @@ export const registerUser = async (req, res) => {
     }
 
     if (e.code === 11000) {
-      throw new AppError("Duplicate email", 409, true, "User Already Exists");
+      throw new AppError("Duplicate email", 409, true, "user already exists");
     }
 
     throw e;

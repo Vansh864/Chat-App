@@ -101,7 +101,7 @@ describe("registerUser", () => {
     await expect(registerUser(req, res)).rejects.toMatchObject({
       statusCode: 409,
       isOperational: true,
-      publicMessage: "User Already exists",
+      publicMessage: "user already exists",
     });
 
     expect(User.findOne).toHaveBeenCalledWith({
@@ -128,7 +128,7 @@ describe("registerUser", () => {
     await expect(registerUser(req, res)).rejects.toMatchObject({
       statusCode: 409,
       isOperational: true,
-      publicMessage: "User Already Exists",
+      publicMessage: "user already exists",
     });
 
     expect(User.findOne).toHaveBeenCalledWith({
@@ -228,6 +228,26 @@ describe("registerUser", () => {
       statusCode: 400,
       isOperational: true,
       publicMessage: "Enter a valid email",
+    });
+
+    expect(User.findOne).not.toHaveBeenCalled();
+    expect(bcrypt.genSalt).not.toHaveBeenCalled();
+    expect(bcrypt.hash).not.toHaveBeenCalled();
+    expect(User.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["undefined", undefined],
+    ["empty", {}],
+    ["null", null],
+  ])("should throw 400 if body is %s", async (_, body) => {
+    const req = { body };
+    const res = createResponse();
+
+    await expect(registerUser(req, res)).rejects.toMatchObject({
+      statusCode: 400,
+      isOperational: true,
+      publicMessage: "Enter a valid name",
     });
 
     expect(User.findOne).not.toHaveBeenCalled();
