@@ -114,3 +114,26 @@ export const loginUser = async (req, res) => {
     user: { _id: user._id, name: user.name, email: user.email },
   });
 };
+
+export const logoutUser = async (req, res) => {
+  res.clearCookie("connect.sid");
+
+  return res.status(200).json({
+    success: true,
+    message: "Logout successful",
+  });
+};
+
+export const getMe = async (req, res) => {
+  const userId = req.session.userId;
+
+  const user = await User.findById(userId);
+
+  if (!user) throw new AppError("Unauthorized", 401, true, "Unauthorized");
+
+  return res.status(200).json({
+    success: true,
+    message: "Got user successfully",
+    user: { _id: user._id, name: user.name, email: user.email },
+  });
+};
