@@ -101,7 +101,7 @@ describe("registerUser", () => {
     await expect(registerUser(req, res)).rejects.toMatchObject({
       statusCode: 409,
       isOperational: true,
-      publicMessage: "user already exists",
+      publicMessage: "User already exists",
     });
 
     expect(User.findOne).toHaveBeenCalledWith({
@@ -128,7 +128,7 @@ describe("registerUser", () => {
     await expect(registerUser(req, res)).rejects.toMatchObject({
       statusCode: 409,
       isOperational: true,
-      publicMessage: "user already exists",
+      publicMessage: "User already exists",
     });
 
     expect(User.findOne).toHaveBeenCalledWith({

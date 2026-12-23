@@ -36,10 +36,10 @@ export const registerUser = async (req, res) => {
 
     if (isUserExist)
       throw new AppError(
-        "user already exists",
+        "User already exists",
         409,
         true,
-        "user already exists",
+        "User already exists",
       );
 
     const salt = await bcrypt.genSalt(12);
@@ -62,9 +62,55 @@ export const registerUser = async (req, res) => {
     }
 
     if (e.code === 11000) {
-      throw new AppError("Duplicate email", 409, true, "user already exists");
+      throw new AppError("Duplicate email", 409, true, "User already exists");
     }
 
     throw e;
   }
+};
+
+export const loginUser = async (req, res) => {
+  const { email, password } = req.body ?? {};
+
+  if (
+    typeof email !== "string" ||
+    !email ||
+    !email.trim().match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
+  )
+    throw new AppError("Incomplete data", 400, true, "Enter a valid email");
+
+  if (typeof password !== "string" || !password || password.trim().length <= 0)
+    throw new AppError("Incomplete data", 400, true, "Enter a valid password");
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const user = await User.findOne({ email: normalizedEmail }).select(
+    "+password",
+  );
+
+  if (!user)
+    throw new AppError(
+      "Invalid email or password",
+      401,
+      true,
+      "Invalid email or password",
+    );
+
+  const isPassCorrect = await bcrypt.compare(password, user.password);
+
+  if (!isPassCorrect)
+    throw new AppError(
+      "Invalid email or password",
+      401,
+      true,
+      "Invalid email or password",
+    );
+
+  req.session.userId = user._id;
+
+  return res.status(200).json({
+    success: true,
+    message: "Login successful",
+    user: { _id: user._id, name: user.name, email: user.email },
+  });
 };
